@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Koblenz AI Event Calendar</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="{{ url_for('index') }}">Koblenz AI Events</a>
+        <div class="d-flex">
+            <a href="{{ url_for('chat') }}" class="btn btn-outline-light btn-sm">
+                Chat Recommender
+            </a>
+        </div>
+    </div>
+</nav>
+
+<div class="container py-5" style="max-width: 900px;">
+    <div class="card p-4 mb-4">
+        <h2 class="mb-3 text-center">AI-Supported Event Calendar – Koblenz</h2>
+        <p class="text-muted text-center mb-4">
+            Select your preferences and get personalized event and package recommendations.
+        </p>
+
+        <form method="POST">
+            <div class="mb-3">
+                <label class="form-label"><strong>Date of arriving</strong></label>
+                <input type="date" name="date" class="form-control">
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label"><strong>Trip duration (days)</strong></label>
+                <input type="number" name="trip_days" min="1" max="21" class="form-control" placeholder="e.g. 7">
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label"><strong>Interests (categories)</strong></label>
+                <div class="row">
+                    {% for cat in categories %}
+                        <div class="col-md-4 col-sm-6">
+                            <div class="form-check">
+                                <input class="form-check-input"
+                                       type="checkbox"
+                                       name="interests"
+                                       value="{{ cat }}"
+                                       id="cat-{{ loop.index }}">
+                                <label class="form-check-label" for="cat-{{ loop.index }}">
+                                    {{ cat | capitalize }}
+                                </label>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label"><strong>Mood</strong></label>
+                <select name="mood" class="form-select">
+                    <option value="">Any</option>
+                    {% for m in moods %}
+                        <option value="{{ m }}">{{ m | capitalize }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label"><strong>Max price (€)</strong></label>
+                <input type="number" name="max_price" min="0" class="form-control" placeholder="e.g. 30">
+            </div>
+
+            <div class="d-grid gap-2">
+                <button type="submit" class="btn btn-primary btn-lg">
+                    Get Recommendations
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <div class="text-center">
+        <p class="text-muted mb-1">Or try our chat-based interface:</p>
+        <a href="{{ url_for('chat') }}" class="btn btn-outline-primary">
+            Open Chat Recommender
+        </a>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

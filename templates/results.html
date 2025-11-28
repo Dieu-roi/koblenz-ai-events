@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Your Event Recommendations</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="{{ url_for('index') }}">Koblenz AI Events</a>
+        <div class="d-flex">
+            <a href="{{ url_for('chat') }}" class="btn btn-outline-light btn-sm">Chat Recommender</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container py-5" style="max-width: 900px;">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>Your Recommendations</h2>
+        <a href="{{ url_for('index') }}" class="btn btn-outline-secondary btn-sm">&larr; New Search</a>
+    </div>
+
+    <div class="mb-3">
+        {% if date_selected %}
+            <span class="badge text-bg-secondary">Date: {{ date_selected }}</span>
+        {% endif %}
+        {% if interests_selected %}
+            <span class="badge text-bg-info">Interests: {{ interests_selected | join(", ") }}</span>
+        {% endif %}
+        {% if mood_selected %}
+            <span class="badge text-bg-warning">Mood: {{ mood_selected }}</span>
+        {% endif %}
+        {% if max_price %}
+            <span class="badge text-bg-success">Max price: {{ max_price }} €</span>
+        {% endif %}
+        {% if trip_days %}
+            <span class="badge text-bg-dark">Trip: {{ trip_days }} days</span>
+        {% endif %}
+    </div>
+
+    {% if events %}
+        {% for e in events %}
+            <div class="card p-3 mb-3">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="mb-1">{{ e.title }}</h4>
+                        <span class="badge bg-primary mb-2">Recommended for you</span>
+                    </div>
+                    <div class="text-end text-muted">
+                        <div><strong>{{ e.date }}</strong></div>
+                        <div>{{ e.time }}</div>
+                    </div>
+                </div>
+                <p class="mb-1"><strong>Category:</strong> {{ e.category }} | <strong>Mood:</strong> {{ e.mood }}</p>
+                <p class="mb-1"><strong>Location:</strong> {{ e.location }}</p>
+                <p class="mb-0"><strong>Price:</strong> {{ e.price }} €</p>
+            </div>
+        {% endfor %}
+    {% else %}
+        <div class="alert alert-warning mt-4">
+            No events found matching your preferences.
+        </div>
+    {% endif %}
+
+    {% if trip_days and packages %}
+        <hr class="my-5">
+        <h3>Suggested {{ trip_days }}-day travel packages</h3>
+        <p class="text-muted">Based on your inputs, these 7-day packages could fit your stay in Koblenz.</p>
+
+        {% for p in packages %}
+            <div class="card mb-3">
+                <div class="card-header">
+                    <strong>{{ p.name }}</strong> — approx. {{ p.approx_price }} € ({{ p.duration_days }} days)
+                </div>
+                <div class="card-body">
+                    <p class="mb-2">
+                        <strong>Theme:</strong> {{ p.theme }}
+                        | <strong>Mood:</strong> {{ p.main_mood }}
+                        | <strong>Target:</strong> {{ p.target_group }}
+                    </p>
+                    <ul class="mb-0">
+                        {% for d in p.days %}
+                            <li><strong>Day {{ d.number }}:</strong> {{ d.description }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        {% endfor %}
+    {% elif trip_days %}
+        <hr class="my-5">
+        <p class="text-muted">
+            We couldn't match a specific {{ trip_days }}-day package to your current filters.
+            Try a different mood or interest to explore other options.
+        </p>
+    {% endif %}
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
